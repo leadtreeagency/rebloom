@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leadtree Rebloom ROI Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f8f6f2 0%, #ffffff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 50px;
+            background: #72c1a7;
+            position: relative;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+        }
+        
+        .logo-text {
+            font-size: 32px;
+            font-weight: bold;
+            color: #003a3e;
+        }
+        
+        h1 {
+            color: #003a3e;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 18px;
+        }
+        
+        .calculator {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 58, 62, 0.1);
+            padding: 40px;
+            animation: slideUp 0.6s ease;
+        }
+        
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .input-section, .results-section {
+            padding: 30px;
+            border-radius: 15px;
+        }
+        
+        .input-section {
+            background: #f8f6f2;
+        }
+        
+        .results-section {
+            background: linear-gradient(135deg, #72c1a7 0%, #003a3e 100%);
+            color: white;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #003a3e;
+        }
+        
+        .results-section .section-title {
+            color: white;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .currency-symbol, .percent-symbol {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #72c1a7;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .percent-symbol {
+            left: auto;
+            right: 15px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px 12px 35px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        input.percent {
+            padding-right: 35px;
+            padding-left: 15px;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #72c1a7;
+            box-shadow: 0 0 0 3px rgba(114, 193, 167, 0.1);
+        }
+        
+        input::placeholder {
+            color: #999;
+            opacity: 1;
+        }
+        
+        .cost-inputs {
+            background: rgba(255, 130, 118, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .cost-inputs .section-title {
+            font-size: 18px;
+            color: #FF8276;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .result-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .profit-loss-container {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .profit-loss-container.profit {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.3);
+        }
+        
+        .profit-loss-container.loss {
+            background: linear-gradient(135deg, #FF8276 0%, #ef4444 100%);
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+        }
+        
+        .profit-loss-label {
+            font-size: 18px;
+            margin-bottom: 10px;
+            opacity: 0.95;
+        }
+        
+        .profit-loss-value {
+            font-size: 48px;
+            font-weight: bold;
+            letter-spacing: -1px;
+        }
+        
+        .tooltip {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: #72c1a7;
+            color: white;
+            border-radius: 50%;
+            font-size: 12px;
+            text-align: center;
+            line-height: 16px;
+            margin-left: 5px;
+            cursor: help;
+            position: relative;
+        }
+        
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #003a3e;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            width: max-content;
+            max-width: 300px;
+            font-size: 12px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            line-height: 1.4;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+            
+            .profit-loss-value {
+                font-size: 36px;
+            }
+            
+            .calculator {
+                padding: 20px;
+            }
+            
+            .input-section, .results-section {
+                padding: 20px;
+            }
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .metrics-grid .input-wrapper {
+            position: relative;
+        }
+        
+        @media (max-width: 480px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .benefits-section {
+            margin-top: 60px;
+            padding: 60px 40px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 58, 62, 0.1);
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .benefits-section h2 {
+            text-align: center;
+            color: #003a3e;
+            font-size: 36px;
+            margin-bottom: 50px;
+        }
+        
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .benefit-card {
+            padding: 30px;
+            background: #f8f6f2;
+            border-radius: 15px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .benefit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(114, 193, 167, 0.15);
+        }
+        
+        .benefit-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .benefit-card h3 {
+            color: #003a3e;
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .benefit-card p {
+            color: #666;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        
+        .cta-section {
+            text-align: center;
+            padding: 40px 20px 20px;
+        }
+        
+        .cta-section h3 {
+            color: #003a3e;
+            font-size: 28px;
+            margin-bottom: 25px;
+        }
+        
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #72c1a7 0%, #003a3e 100%);
+            color: white;
+            padding: 18px 35px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(114, 193, 167, 0.3);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(114, 193, 167, 0.4);
+        }
+        
+        .cta-button svg {
+            transition: transform 0.3s ease;
+        }
+        
+        .cta-button:hover svg {
+            transform: translate(3px, -3px);
+        }
+        
+        @media (max-width: 768px) {
+            .benefits-section {
+                padding: 40px 20px;
+            }
+            
+            .benefits-section h2 {
+                font-size: 28px;
+            }
+            
+            .benefits-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .cta-section h3 {
+                font-size: 24px;
+            }
+            
+            .cta-button {
+                font-size: 16px;
+                padding: 15px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <span class="logo-text">leadtree</span>
+            </div>
+            <h1>Rebloom ROI Calculator</h1>
+            <p class="subtitle">Discover the profit potential of re-engaging your dormant leads with SMS AI</p>
+        </div>
+        
+        <div class="calculator">
+            <div class="calculator-grid">
+                <div class="input-section">
+                    <h2 class="section-title">Campaign Parameters</h2>
+                    
+                    <div class="cost-inputs">
+                        <h3 class="section-title">Campaign Investment</h3>
+                        <div class="input-group">
+                            <label>Initial Setup Investment <span class="tooltip" data-tooltip="Initial setup investment for first campaign">?</span></label>
+                            <div class="input-wrapper">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="setupFee" value="10000" min="0" step="100">
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Campaign Creation <span class="tooltip" data-tooltip="One-off campaign creation investment">?</span></label>
+                            <div class="input-wrapper">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="campaignFee" value="900" min="0" step="100">
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Per Appointment Success Fee <span class="tooltip" data-tooltip="Investment per appointment booked">?</span></label>
+                            <div class="input-wrapper">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="performanceFee" value="350" min="0" step="10">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3 class="section-title" style="color: #003a3e; font-size: 18px;">Campaign Metrics</h3>
+                    
+                    <div class="input-group">
+                        <label>Number of Contacts <span class="tooltip" data-tooltip="Previously qualified leads to re-engage">?</span></label>
+                        <input type="number" id="numContacts" value="500" min="1" step="50" style="padding-left: 15px;">
+                    </div>
+                    
+                    <div class="metrics-grid">
+                        <div class="input-group">
+                            <label>Response Rate <span class="tooltip" data-tooltip="% who reply to SMS">?</span></label>
+                            <div class="input-wrapper">
+                                <input type="number" id="responseRate" value="30" min="0" max="100" step="5" class="percent">
+                                <span class="percent-symbol">%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Appointment Rate <span class="tooltip" data-tooltip="% of responders who book">?</span></label>
+                            <div class="input-wrapper">
+                                <input type="number" id="appointmentRate" value="40" min="0" max="100" step="5" class="percent">
+                                <span class="percent-symbol">%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Sign-up Rate <span class="tooltip" data-tooltip="% who become clients">?</span></label>
+                            <div class="input-wrapper">
+                                <input type="number" id="signupRate" value="25" min="0" max="100" step="5" class="percent">
+                                <span class="percent-symbol">%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Customer Value <span class="tooltip" data-tooltip="Average client value">?</span></label>
+                            <div class="input-wrapper">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="customerRevenue" value="5000" min="0" step="500">
+                            </div>
+                        </div>
+                    </div>
+                    
+                        <div class="input-group">
+                            <label>Your Team's Hourly Rate (Optional) <span class="tooltip" data-tooltip="Average hourly rate for YOUR staff who would otherwise manually follow up these dormant leads. Includes time for research, multiple follow-up attempts, phone calls, CRM updates, and calendar coordination. Typically 30-40 minutes per lead.">?</span></label>
+                            <div class="input-wrapper">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="hourlyRate" placeholder="45" min="0" step="5">
+                            </div>
+                        </div>
+                </div>
+                
+                <div class="results-section">
+                    <h2 class="section-title">Potential Results</h2>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Total Revenue</span>
+                        <span class="result-value" id="totalRevenue">$0</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Setup & Campaign Investment</span>
+                        <span class="result-value" id="setupCampaignCosts">$0</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Appointment Success Investment</span>
+                        <span class="result-value" id="performanceCosts">$0</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Total Investment</span>
+                        <span class="result-value" id="totalCosts">$0</span>
+                    </div>
+                    
+                    <div class="profit-loss-container profit" id="profitLossContainer">
+                        <div class="profit-loss-label" id="profitLossLabel">Net Revenue Rebloomed</div>
+                        <div class="profit-loss-value" id="profitLossValue">$0</div>
+                        <div id="staffSavings" style="display: none; margin-top: 10px; font-size: 24px; opacity: 0.95;">
+                            Your Staff Savings: <span id="staffSavingsValue">$0</span>
+                        </div>
+                        <div class="roi-display" id="roiDisplay" style="margin-top: 15px; font-size: 16px; opacity: 0.95;">
+                            Projected Campaign ROI: <span id="roiPercentage">0%</span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2);">
+                        <h3 style="font-size: 18px; margin-bottom: 15px; opacity: 0.95;">Campaign Summary</h3>
+                        <div class="result-item">
+                            <span class="result-label">Appointments Booked</span>
+                            <span class="result-value" id="appointmentsBooked">0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">New Clients Signed</span>
+                            <span class="result-value" id="newClients">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="benefits-section">
+            <h2>What Makes Leadtree Rebloom Different?</h2>
+            
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">🧠</div>
+                    <h3>Expert-Powered, Not Generic Automation</h3>
+                    <p>Our years of lead conversion expertise combines with your business knowledge and brand voice, powered by sophisticated AI - creating the ultimate conversion engine.</p>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="benefit-icon">⏰</div>
+                    <h3>Perfect Timing, Every Time</h3>
+                    <p>Rebloom follows up when prospects are most receptive, including evenings and weekends when they actually have time to engage.</p>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="benefit-icon">🔄</div>
+                    <h3>Rescuing the "Gone" Leads</h3>
+                    <p>These qualified prospects seemed lost forever - Rebloom specialises in bringing back leads that would otherwise never convert.</p>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="benefit-icon">💬</div>
+                    <h3>Natural Conversations, Not Robotic Scripts</h3>
+                    <p>Rebloom engages in genuine, two-way SMS conversations that feel human - no obvious automation or pushy sales tactics.</p>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="benefit-icon">📊</div>
+                    <h3>Full Transparency & Control</h3>
+                    <p>Track every conversation and result through our dashboard. You only handle qualified appointments that book directly into your calendar.</p>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="benefit-icon">💰</div>
+                    <h3>Results-Based Partnership</h3>
+                    <p>Pay success fees only when we deliver booked appointments - if Rebloom doesn't work, you don't pay for performance.</p>
+                </div>
+            </div>
+            
+            <div class="cta-section">
+                <h3>Ready to Rebloom your leads?</h3>
+                <a href="https://www.leadtree.agency/product/book-call" target="_blank" class="cta-button">
+                    Book a Free Strategy Call
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 17L17 7M17 7H7M17 7V17"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-AU', {
+                style: 'currency',
+                currency: 'AUD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+        
+        function calculateROI() {
+            // Get input values
+            const setupFee = parseFloat(document.getElementById('setupFee').value) || 0;
+            const campaignFee = parseFloat(document.getElementById('campaignFee').value) || 0;
+            const performanceFee = parseFloat(document.getElementById('performanceFee').value) || 0;
+            const numContacts = parseFloat(document.getElementById('numContacts').value) || 0;
+            const responseRate = parseFloat(document.getElementById('responseRate').value) / 100 || 0;
+            const appointmentRate = parseFloat(document.getElementById('appointmentRate').value) / 100 || 0;
+            const signupRate = parseFloat(document.getElementById('signupRate').value) / 100 || 0;
+            const customerRevenue = parseFloat(document.getElementById('customerRevenue').value) || 0;
+            const hourlyRate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+            
+            // Calculate metrics
+            const numResponses = numContacts * responseRate;
+            const numAppointments = Math.floor(numResponses * appointmentRate);
+            const numSignups = Math.floor(numAppointments * signupRate);
+            
+            // Calculate revenue and costs
+            const totalRevenue = numSignups * customerRevenue;
+            const setupCampaignCosts = setupFee + campaignFee;
+            const performanceCosts = numAppointments * performanceFee;
+            const totalCosts = setupCampaignCosts + performanceCosts;
+            const profitLoss = totalRevenue - totalCosts;
+            
+            // Calculate staff savings if hourly rate is provided
+            let staffSavings = 0;
+            if (hourlyRate > 0) {
+                // 35 minutes per lead, converted to hours
+                const hoursPerLead = 35 / 60;
+                staffSavings = numContacts * hoursPerLead * hourlyRate;
+            }
+            
+            // Calculate ROI percentage
+            let roiPercentage = 0;
+            let roiMultiple = 0;
+            if (totalCosts > 0) {
+                roiPercentage = (profitLoss / totalCosts) * 100;
+                roiMultiple = totalRevenue / totalCosts;
+            }
+            
+            // Update display
+            document.getElementById('totalRevenue').textContent = formatCurrency(totalRevenue);
+            document.getElementById('setupCampaignCosts').textContent = formatCurrency(setupCampaignCosts);
+            document.getElementById('performanceCosts').textContent = formatCurrency(performanceCosts);
+            document.getElementById('totalCosts').textContent = formatCurrency(totalCosts);
+            document.getElementById('profitLossValue').textContent = formatCurrency(Math.abs(profitLoss));
+            
+            // Update staff savings display
+            const staffSavingsDiv = document.getElementById('staffSavings');
+            if (hourlyRate > 0 && staffSavings > 0) {
+                staffSavingsDiv.style.display = 'block';
+                document.getElementById('staffSavingsValue').textContent = formatCurrency(staffSavings);
+            } else {
+                staffSavingsDiv.style.display = 'none';
+            }
+            
+            // Update campaign summary
+            document.getElementById('appointmentsBooked').textContent = numAppointments;
+            document.getElementById('newClients').textContent = numSignups;
+            
+            // Update ROI display
+            const roiElement = document.getElementById('roiPercentage');
+            if (totalCosts > 0) {
+                if (roiPercentage >= 100) {
+                    roiElement.textContent = `${roiPercentage.toFixed(0)}% (${roiMultiple.toFixed(1)}x return on investment)`;
+                } else {
+                    roiElement.textContent = `${roiPercentage.toFixed(1)}%`;
+                }
+            } else {
+                roiElement.textContent = 'N/A';
+            }
+            
+            // Update profit/loss styling
+            const container = document.getElementById('profitLossContainer');
+            const label = document.getElementById('profitLossLabel');
+            const roiDisplay = document.getElementById('roiDisplay');
+            
+            if (profitLoss >= 0) {
+                container.className = 'profit-loss-container profit';
+                label.textContent = 'Net Revenue Rebloomed';
+                roiDisplay.style.display = 'block';
+            } else {
+                container.className = 'profit-loss-container loss';
+                label.textContent = 'Net Loss';
+                roiDisplay.style.display = 'block';
+            }
+        }
+        
+        // Add event listeners to all inputs
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', calculateROI);
+        });
+        
+        // Calculate on load
+        calculateROI();
+    </script>
+</body>
+</html>
